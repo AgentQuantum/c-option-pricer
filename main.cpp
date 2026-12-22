@@ -1,20 +1,20 @@
 #include <iostream>
-#include "payoff.h"
+#include "simulation.h"
 
 int main() {
-    double strike{};
-    double stockPrice{};
+    const double spot{100.0};
+    const double strike{100.0};
+    const double rate{0.05};
+    const double volatility{0.20};
+    const double maturity{1.0};
+    const int simulations{100000};
 
-    std::cout << "European-style Option Payoff Calculation" << std::endl;
+    const OptionPrices prices = monteCarloPrice(
+        spot, strike, rate, volatility, maturity, simulations
+    );
 
-    std::cout << "Enter the stock price: ";
-    std::cin >> stockPrice;
-
-    std::cout << "Enter the strike price: ";
-    std::cin >> strike;
-
-    std::cout << "Call Payoff: " << callPayoff(stockPrice, strike) << std::endl;
-    std::cout << "Put Payoff: " << putPayoff(stockPrice, strike) << std::endl;
+    std::cout << "Call price: " << prices.call << '\n';
+    std::cout << "Put price: " << prices.put << '\n';
 
     return 0;
 }

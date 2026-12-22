@@ -8,4 +8,5 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(option_pricer
         main.cpp
         payoff.cpp
+        simulation.cpp
 )
