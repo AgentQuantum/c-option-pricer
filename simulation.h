@@ -1,10 +1,24 @@
 #pragma once
 
-struct OptionPrices {
-    double call;
-    double put;
+struct OptionParameters {
+    double spot{};
+    double strike{};
+    double rate{};
+    double volatility{};
+    double maturity{};
 };
 
-OptionPrices monteCarloPrice(double spot, double strike,
-                            double rate, double volatility,
-                            double maturity, int simulations);
+struct OptionPrices {
+    double call{};
+    double put{};
+};
+
+class MonteCarloPricer {
+public:
+    explicit MonteCarloPricer(const OptionParameters& parameters);
+
+    OptionPrices price(int simulations, unsigned int seed = 42) const;
+
+private:
+    OptionParameters params_;
+};
