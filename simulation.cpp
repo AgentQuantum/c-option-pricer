@@ -3,34 +3,58 @@
 
 #include <cmath>
 #include <random>
+#include <stdexcept>
 
-OptionPrices monteCarloPrice(double spot, double strike,
-                            double rate, double volatility,
-                            double maturity, int simulations) {
+namespace {
+    double terminalStockPrice(double spot, double drift,
+                              double diffusion, double z) {
+        return spot * std::exp(drift + diffusion * z);
+    }
+}
 
-    std::mt19937 generator{42}; // 42 from the hitchhiker's guide!!
+MonteCarloPricer::MonteCarloPricer(const OptionParameters& parameters)
+    : params_{parameters} {
+
+    if (!std::isfinite(params_.spot) || params_.spot <= 0.0 ||
+        !std::isfinite(params_.strike) || params_.strike <= 0.0 ||
+        !std::isfinite(params_.rate) ||
+        !std::isfinite(params_.volatility) || params_.volatility < 0.0 ||
+        !std::isfinite(params_.maturity) || params_.maturity < 0.0) {
+        throw std::invalid_argument("Invalid option parameters");
+        }
+}
+
+OptionPrices MonteCarloPricer::price(int simulations, unsigned int seed) const {
+    if (simulations <= 0) {
+        throw std::invalid_argument("Simulation count must be positive");
+    }
+
+    const OptionParameters& p{params_};
+
+    std::mt19937 generator{seed};
     std::normal_distribution<double> normal{0.0, 1.0};
 
-    const double drift = (rate - 0.5 * volatility * volatility) * maturity;
-    const double diffusion = volatility * std::sqrt(maturity);
+    const double drift =
+        (p.rate - 0.5 * p.volatility * p.volatility) * p.maturity;
+    const double diffusion =
+        p.volatility * std::sqrt(p.maturity);
 
     double callSum{};
     double putSum{};
 
     for (int i = 0; i < simulations; ++i) {
-        // generate one random sample
         double z = normal(generator);
-        double terminalPrice = spot * std::exp(drift + diffusion * z);
+        double terminalPrice =
+            terminalStockPrice(p.spot, drift, diffusion, z);
 
-        callSum += callPayoff(terminalPrice, strike);
-        putSum += putPayoff(terminalPrice, strike);
+        callSum += callPayoff(terminalPrice, p.strike);
+        putSum += putPayoff(terminalPrice, p.strike);
     }
 
-    const double discount = std::exp(-rate * maturity);
+    const double discount = std::exp(-p.rate * p.maturity);
 
     return {
         discount * callSum / simulations,
         discount * putSum / simulations
     };
-
 }
