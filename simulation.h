@@ -36,8 +36,13 @@ public:
                               SamplingMethod method = SamplingMethod::Standard,
                               unsigned int seed = 42) const;
 
+    // Worker counts must be positive and cannot exceed the number of observations.
+    MonteCarloResult estimateParallel(int payoffEvaluations, int workers,
+                                      SamplingMethod method = SamplingMethod::Standard,
+                                      unsigned int seed = 42) const;
+
 private:
-    MonteCarloResult run(int payoffEvaluations, SamplingMethod method,
+    MonteCarloResult run(int observations, SamplingMethod method,
                          unsigned int seed) const;
 
     OptionParameters params_;
