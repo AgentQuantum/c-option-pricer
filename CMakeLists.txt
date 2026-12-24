@@ -9,4 +9,5 @@ add_executable(option_pricer
         main.cpp
         payoff.cpp
         simulation.cpp
+        black_scholes.cpp
 )

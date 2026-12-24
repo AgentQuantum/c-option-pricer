@@ -13,12 +13,32 @@ struct OptionPrices {
     double put{};
 };
 
+enum class SamplingMethod {
+    Standard,
+    Antithetic
+};
+
+struct MonteCarloResult {
+    OptionPrices prices;
+    OptionPrices standardErrors;
+    OptionPrices confidenceLower;
+    OptionPrices confidenceUpper;
+};
+
 class MonteCarloPricer {
 public:
     explicit MonteCarloPricer(const OptionParameters& parameters);
 
     OptionPrices price(int simulations, unsigned int seed = 42) const;
 
+    // An antithetic observation uses two payoff evaluations.
+    MonteCarloResult estimate(int payoffEvaluations,
+                              SamplingMethod method = SamplingMethod::Standard,
+                              unsigned int seed = 42) const;
+
 private:
+    MonteCarloResult run(int payoffEvaluations, SamplingMethod method,
+                         unsigned int seed) const;
+
     OptionParameters params_;
 };
